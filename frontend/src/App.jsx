@@ -4,1157 +4,1152 @@ import "./App.css";
 
 /*
 
-  ========================================
+  ========================================
 
-  MARKDOWN RENDERING
+  MARKDOWN RENDERING
 
-  ========================================
+  ========================================
 
 */
 
 function formatInlineMarkdown(text) {
 
-  const parts = [];
+  const parts = [];
 
-  const regex = /(\*\*[^*]+\*\*)/g;
+  const regex = /(\*\*[^*]+\*\*)/g;
 
-  const splitText = text.split(regex);
+  const splitText = text.split(regex);
 
-  splitText.forEach((part, index) => {
+  splitText.forEach((part, index) => {
 
-    if (
+    if (
 
-      part.startsWith("**") &&
+      part.startsWith("**") &&
 
-      part.endsWith("**")
+      part.endsWith("**")
 
-    ) {
+    ) {
 
-      parts.push(
+      parts.push(
 
-        <strong key={"bold-" + index}>
+        <strong key={"bold-" + index}>
 
-          {part.slice(2, -2)}
+          {part.slice(2, -2)}
 
-        </strong>
+        </strong>
 
-      );
+      );
 
-    } else if (part) {
+    } else if (part) {
 
-      parts.push(
+      parts.push(
 
-        <span key={"text-" + index}>
+        <span key={"text-" + index}>
 
-          {part}
+          {part}
 
-        </span>
+        </span>
 
-      );
+      );
 
-    }
+    }
 
-  });
+  });
 
-  return parts;
+  return parts;
 
 }
 
 /*
 
-  Convert Gemini Markdown into properly
+  Convert Gemini Markdown into properly
 
-  formatted React elements.
+  formatted React elements.
 
 */
 
 function renderMarkdown(markdown) {
 
-  if (!markdown) {
+  if (!markdown) {
 
-    return null;
+    return null;
 
-  }
+  }
 
-  const lines = markdown
+  const lines = markdown
 
-    .replace(/\r\n/g, "\n")
+    .replace(/\r\n/g, "\n")
 
-    .split("\n");
+    .split("\n");
 
-  const elements = [];
+  const elements = [];
 
-  let paragraphLines = [];
+  let paragraphLines = [];
 
-  let bulletItems = [];
+  let bulletItems = [];
 
-  let numberedItems = [];
+  let numberedItems = [];
 
-  const flushParagraph = () => {
+  const flushParagraph = () => {
 
-    if (paragraphLines.length === 0) {
+    if (paragraphLines.length === 0) {
 
-      return;
+      return;
 
-    }
+    }
 
-    const paragraphText =
+    const paragraphText =
 
-      paragraphLines.join(" ").trim();
+      paragraphLines.join(" ").trim();
 
-    if (paragraphText) {
+    if (paragraphText) {
 
-      elements.push(
+      elements.push(
 
-        <p
+        <p
 
-          className="note-paragraph"
+          className="note-paragraph"
 
-          key={"paragraph-" + elements.length}
+          key={"paragraph-" + elements.length}
 
-        >
+        >
 
-          {formatInlineMarkdown(paragraphText)}
+          {formatInlineMarkdown(paragraphText)}
 
-        </p>
+        </p>
 
-      );
+      );
 
-    }
+    }
 
-    paragraphLines = [];
+    paragraphLines = [];
 
-  };
+  };
 
-  const flushBullets = () => {
+  const flushBullets = () => {
 
-    if (bulletItems.length === 0) {
+    if (bulletItems.length === 0) {
 
-      return;
+      return;
 
-    }
+    }
 
-    elements.push(
+    elements.push(
 
-      <ul
+      <ul
 
-        className="note-list"
+        className="note-list"
 
-        key={"bullets-" + elements.length}
+        key={"bullets-" + elements.length}
 
-      >
+      >
 
-        {bulletItems.map((item, index) => (
+        {bulletItems.map((item, index) => (
 
-          <li key={"bullet-" + index}>
+          <li key={"bullet-" + index}>
 
-            {formatInlineMarkdown(item)}
+            {formatInlineMarkdown(item)}
 
-          </li>
+          </li>
 
-        ))}
+        ))}
 
-      </ul>
+      </ul>
 
-    );
+    );
 
-    bulletItems = [];
+    bulletItems = [];
 
-  };
+  };
 
-  const flushNumbered = () => {
+  const flushNumbered = () => {
 
-    if (numberedItems.length === 0) {
+    if (numberedItems.length === 0) {
 
-      return;
+      return;
 
-    }
+    }
 
-    elements.push(
+    elements.push(
 
-      <ol
+      <ol
 
-        className="note-numbered-list"
+        className="note-numbered-list"
 
-        key={"numbered-" + elements.length}
+        key={"numbered-" + elements.length}
 
-      >
+      >
 
-        {numberedItems.map((item, index) => (
+        {numberedItems.map((item, index) => (
 
-          <li key={"numbered-item-" + index}>
+          <li key={"numbered-item-" + index}>
 
-            {formatInlineMarkdown(item)}
+            {formatInlineMarkdown(item)}
 
-          </li>
+          </li>
 
-        ))}
+        ))}
 
-      </ol>
+      </ol>
 
-    );
+    );
 
-    numberedItems = [];
+    numberedItems = [];
 
-  };
+  };
 
-  const flushAll = () => {
+  const flushAll = () => {
 
-    flushParagraph();
+    flushParagraph();
 
-    flushBullets();
+    flushBullets();
 
-    flushNumbered();
+    flushNumbered();
 
-  };
+  };
 
-  lines.forEach((line, index) => {
+  lines.forEach((line, index) => {
 
-    const trimmedLine = line.trim();
+    const trimmedLine = line.trim();
 
-    if (!trimmedLine) {
+    if (!trimmedLine) {
 
-      flushAll();
+      flushAll();
 
-      return;
+      return;
 
-    }
+    }
 
-    if (/^[-*_]{3,}$/.test(trimmedLine)) {
+    if (/^[-*_]{3,}$/.test(trimmedLine)) {
 
-      flushAll();
+      flushAll();
 
-      elements.push(
+      elements.push(
 
-        <hr
+        <hr
 
-          className="note-divider"
+          className="note-divider"
 
-          key={"divider-" + index}
+          key={"divider-" + index}
 
-        />
+        />
 
-      );
+      );
 
-      return;
+      return;
 
-    }
+    }
 
-    if (/^#### /.test(trimmedLine)) {
+    if (/^#### /.test(trimmedLine)) {
 
-      flushAll();
+      flushAll();
 
-      elements.push(
+      elements.push(
 
-        <h4
+        <h4
 
-          className="note-small-heading"
+          className="note-small-heading"
 
-          key={"h4-" + index}
+          key={"h4-" + index}
 
-        >
+        >
 
-          {formatInlineMarkdown(
+          {formatInlineMarkdown(
 
-            trimmedLine.replace(/^#### /, "")
+            trimmedLine.replace(/^#### /, "")
 
-          )}
+          )}
 
-        </h4>
+        </h4>
 
-      );
+      );
 
-      return;
+      return;
 
-    }
+    }
 
-    if (/^### /.test(trimmedLine)) {
+    if (/^### /.test(trimmedLine)) {
 
-      flushAll();
+      flushAll();
 
-      elements.push(
+      elements.push(
 
-        <h3
+        <h3
 
-          className="note-subheading"
+          className="note-subheading"
 
-          key={"h3-" + index}
+          key={"h3-" + index}
 
-        >
+        >
 
-          {formatInlineMarkdown(
+          {formatInlineMarkdown(
 
-            trimmedLine.replace(/^### /, "")
+            trimmedLine.replace(/^### /, "")
 
-          )}
+          )}
 
-        </h3>
+        </h3>
 
-      );
+      );
 
-      return;
+      return;
 
-    }
+    }
 
-    if (/^## /.test(trimmedLine)) {
+    if (/^## /.test(trimmedLine)) {
 
-      flushAll();
+      flushAll();
 
-      elements.push(
+      elements.push(
 
-        <h2
+        <h2
 
-          className="note-heading"
+          className="note-heading"
 
-          key={"h2-" + index}
+          key={"h2-" + index}
 
-        >
+        >
 
-          {formatInlineMarkdown(
+          {formatInlineMarkdown(
 
-            trimmedLine.replace(/^## /, "")
+            trimmedLine.replace(/^## /, "")
 
-          )}
+          )}
 
-        </h2>
+        </h2>
 
-      );
+      );
 
-      return;
+      return;
 
-    }
+    }
 
-    if (/^# /.test(trimmedLine)) {
+    if (/^# /.test(trimmedLine)) {
 
-      flushAll();
+      flushAll();
 
-      elements.push(
+      elements.push(
 
-        <h1
+        <h1
 
-          className="note-title"
+          className="note-title"
 
-          key={"h1-" + index}
+          key={"h1-" + index}
 
-        >
+        >
 
-          {formatInlineMarkdown(
+          {formatInlineMarkdown(
 
-            trimmedLine.replace(/^# /, "")
+            trimmedLine.replace(/^# /, "")
 
-          )}
+          )}
 
-        </h1>
+        </h1>
 
-      );
+      );
 
-      return;
+      return;
 
-    }
+    }
 
-    /*
+    /*
 
-      Gemini often returns headings like:
+      Gemini often returns headings like:
 
-      **Study Notes: Topic**
+      **Study Notes: Topic**
 
-      **1. Introduction**
+      **1. Introduction**
 
-      Treat standalone bold lines as headings.
+      Treat standalone bold lines as headings.
 
-    */
+    */
 
-    if (
+    if (
 
-      trimmedLine.startsWith("**") &&
+      trimmedLine.startsWith("**") &&
 
-      trimmedLine.endsWith("**") &&
+      trimmedLine.endsWith("**") &&
 
-      trimmedLine.length > 4
+      trimmedLine.length > 4
 
-    ) {
+    ) {
 
-      flushAll();
+      flushAll();
 
-      const headingText = trimmedLine.slice(2, -2);
+      const headingText = trimmedLine.slice(2, -2);
 
-      const isMainTitle =
+      const isMainTitle =
 
-        elements.length === 0 ||
+        elements.length === 0 ||
 
-        /^study notes?/i.test(headingText);
+        /^study notes?/i.test(headingText);
 
-      const isNumberedHeading =
+      const isNumberedHeading =
 
-        /^\d+[\.\)]\s+/.test(headingText);
+        /^\d+[\.\)]\s+/.test(headingText);
 
-      elements.push(
+      elements.push(
 
-        isMainTitle ? (
+        isMainTitle ? (
 
-          <h1
+          <h1
 
-            className="note-title"
+            className="note-title"
 
-            key={"bold-title-" + index}
+            key={"bold-title-" + index}
 
-          >
+          >
 
-            {headingText}
+            {headingText}
 
-          </h1>
+          </h1>
 
-        ) : isNumberedHeading ? (
+        ) : isNumberedHeading ? (
 
-          <h2
+          <h2
 
-            className="note-heading"
+            className="note-heading"
 
-            key={"bold-heading-" + index}
+            key={"bold-heading-" + index}
 
-          >
+          >
 
-            {headingText}
+            {headingText}
 
-          </h2>
+          </h2>
 
-        ) : (
+        ) : (
 
-          <h3
+          <h3
 
-            className="note-subheading"
+            className="note-subheading"
 
-            key={"bold-subheading-" + index}
+            key={"bold-subheading-" + index}
 
-          >
+          >
 
-            {headingText}
+            {headingText}
 
-          </h3>
+          </h3>
 
-        )
+        )
 
-      );
+      );
 
-      return;
+      return;
 
-    }
+    }
 
-    const numberedMatch = trimmedLine.match(
+    const numberedMatch = trimmedLine.match(
 
-      /^\d+\.\s+(.+)$/
+      /^\d+\.\s+(.+)$/
 
-    );
+    );
 
-    if (numberedMatch) {
+    if (numberedMatch) {
 
-      flushParagraph();
+      flushParagraph();
 
-      flushBullets();
+      flushBullets();
 
-      numberedItems.push(numberedMatch[1]);
+      numberedItems.push(numberedMatch[1]);
 
-      return;
+      return;
 
-    }
+    }
 
-    const bulletMatch = trimmedLine.match(
+    const bulletMatch = trimmedLine.match(
 
-      /^[-*+]\s+(.+)$/
+      /^[-*+]\s+(.+)$/
 
-    );
+    );
 
-    if (bulletMatch) {
+    if (bulletMatch) {
 
-      flushParagraph();
+      flushParagraph();
 
-      flushNumbered();
+      flushNumbered();
 
-      bulletItems.push(bulletMatch[1]);
+      bulletItems.push(bulletMatch[1]);
 
-      return;
+      return;
 
-    }
+    }
 
-    const indentedBulletMatch = line.match(
+    const indentedBulletMatch = line.match(
 
-      /^\s{2,}[-*+]\s+(.+)$/
+      /^\s{2,}[-*+]\s+(.+)$/
 
-    );
+    );
 
-    if (indentedBulletMatch) {
+    if (indentedBulletMatch) {
 
-      flushParagraph();
+      flushParagraph();
 
-      flushNumbered();
+      flushNumbered();
 
-      bulletItems.push(indentedBulletMatch[1]);
+      bulletItems.push(indentedBulletMatch[1]);
 
-      return;
+      return;
 
-    }
+    }
 
-    flushBullets();
+    flushBullets();
 
-    flushNumbered();
+    flushNumbered();
 
-    paragraphLines.push(trimmedLine);
+    paragraphLines.push(trimmedLine);
 
-  });
+  });
 
-  flushAll();
+  flushAll();
 
-  return elements;
+  return elements;
 
 }
 
 /*
 
-  ========================================
+  ========================================
 
-  APP
+  APP
 
-  ========================================
+  ========================================
 
 */
 
 function App() {
 
-  /*
+  /*
 
-    ========================================
+    ========================================
 
-    AUTHENTICATION STATE
+    AUTHENTICATION STATE
 
-    ========================================
+    ========================================
 
-  */
+  */
 
-  const [authScreen, setAuthScreen] =
+  const [authScreen, setAuthScreen] =
 
-    useState("welcome");
+    useState("welcome");
 
-  const [email, setEmail] = useState("");
+  const [email, setEmail] = useState("");
 
-  const [otp, setOtp] = useState("");
+  const [otp, setOtp] = useState("");
 
-  const [authLoading, setAuthLoading] =
+  const [authLoading, setAuthLoading] =
 
-    useState(false);
+    useState(false);
 
-  const [authMessage, setAuthMessage] =
+  const [authMessage, setAuthMessage] =
 
-    useState("");
+    useState("");
 
-  const [currentUser, setCurrentUser] =
+  const [currentUser, setCurrentUser] =
 
-    useState(null);
+    useState(null);
 
-  /*
+  /*
 
-    ========================================
+    ========================================
 
-    SPLASH SCREEN
+    SPLASH SCREEN
 
-    ========================================
+    ========================================
 
-  */
+  */
 
-  const [showSplash, setShowSplash] =
+  const [showSplash, setShowSplash] =
 
-    useState(true);
+    useState(true);
 
-  /*
+  /*
 
-    ========================================
+    ========================================
 
-    LECTURE ANALYZER
+    LECTURE ANALYZER
 
-    ========================================
+    ========================================
 
-  */
+  */
 
-  const [youtubeUrl, setYoutubeUrl] =
+  const [youtubeUrl, setYoutubeUrl] =
 
-    useState("");
+    useState("");
 
-  const [outputLanguage, setOutputLanguage] =
+  const [outputLanguage, setOutputLanguage] =
 
-    useState("same_as_video");
+    useState("same_as_video");
 
-  const [studyNotes, setStudyNotes] =
+  const [studyNotes, setStudyNotes] =
 
-    useState("");
+    useState("");
 
-  const [message, setMessage] =
+  const [message, setMessage] =
 
-    useState("");
+    useState("");
 
-  const [loading, setLoading] =
+  const [loading, setLoading] =
 
-    useState(false);
+    useState(false);
 
-  const [copied, setCopied] =
+  const [copied, setCopied] =
 
-    useState(false);
+    useState(false);
 
-  /*
+  /*
 
-    ========================================
+    ========================================
 
-    LECTURE HISTORY
+    LECTURE HISTORY
 
-    ========================================
+    ========================================
 
-  */
+  */
 
-  const [lectureHistory, setLectureHistory] =
+  const [lectureHistory, setLectureHistory] =
 
-    useState([]);
+    useState([]);
 
-  const [historyLoading, setHistoryLoading] =
+  const [historyLoading, setHistoryLoading] =
 
-    useState(false);
+    useState(false);
 
-  const [showHistory, setShowHistory] =
+  const [showHistory, setShowHistory] =
 
-    useState(false);
+    useState(false);
 
-  const [selectedLectureId, setSelectedLectureId] =
+  const [selectedLectureId, setSelectedLectureId] =
 
-    useState(null);
+    useState(null);
 
-  const [savingLecture, setSavingLecture] =
+  const [savingLecture, setSavingLecture] =
 
-    useState(false);
+    useState(false);
 
-  const [lectureSaved, setLectureSaved] =
+  const [lectureSaved, setLectureSaved] =
 
-    useState(false);
+    useState(false);
 
-  /*
+  /*
 
-    ========================================
+    ========================================
 
-    24-HOUR WARNING POPUP
+    24-HOUR WARNING POPUP
 
-    ========================================
+    ========================================
 
-  */
+  */
 
-  const [showExpiryWarning, setShowExpiryWarning] =
+  const [showExpiryWarning, setShowExpiryWarning] =
 
-    useState(false);
+    useState(false);
 
-  /*
+  /*
 
-    ========================================
+    ========================================
 
-    SPLASH SCREEN TIMER
+    SPLASH SCREEN TIMER
 
-    ========================================
+    ========================================
 
-  */
+  */
 
-  useEffect(() => {
+  useEffect(() => {
 
-    const timer = setTimeout(() => {
+    const timer = setTimeout(() => {
 
-      setShowSplash(false);
+      setShowSplash(false);
 
-    }, 2800);
+    }, 2800);
 
-    return () => clearTimeout(timer);
+    return () => clearTimeout(timer);
 
-  }, []);
+  }, []);
 
-  /*
+  /*
 
-    ========================================
+    ========================================
 
-    VALIDATE EMAIL
+    VALIDATE EMAIL
 
-    ========================================
+    ========================================
 
-  */
+  */
 
-  const validateEmail = (value) => {
+  const validateEmail = (value) => {
 
-    return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(
+    return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(
 
-      value.trim()
+      value.trim()
 
-    );
+    );
 
-  };
+  };
 
-  /*
+  /*
 
-    ========================================
+    ========================================
 
-    LOGIN
+    LOGIN
 
-    ========================================
+    ========================================
 
-  */
+  */
 
-  const handleLogin = async () => {
+  const handleLogin = async () => {
 
-    setAuthMessage("");
+    setAuthMessage("");
 
-    const trimmedEmail =
+    const trimmedEmail =
 
-      email.trim().toLowerCase();
+      email.trim().toLowerCase();
 
-    if (!validateEmail(trimmedEmail)) {
+    if (!validateEmail(trimmedEmail)) {
 
-      setAuthMessage(
+      setAuthMessage(
 
-        "Please enter a valid email address."
+        "Please enter a valid email address."
 
-      );
+      );
 
-      return;
+      return;
 
-    }
+    }
 
-    setAuthLoading(true);
+    setAuthLoading(true);
 
-    try {
+    try {
+      const response = await fetch(
+        `${import.meta.env.VITE_API_URL}/api/auth/login`,
 
-      const response = await fetch(
+        {
 
-        "http://localhost:8000/api/auth/login",
+          method: "POST",
 
-        {
+          headers: {
 
-          method: "POST",
+            "Content-Type": "application/json",
 
-          headers: {
+          },
 
-            "Content-Type": "application/json",
+          body: JSON.stringify({
 
-          },
+            email: trimmedEmail,
 
-          body: JSON.stringify({
+          }),
 
-            email: trimmedEmail,
+        }
 
-          }),
+      );
 
-        }
+      const data = await response.json();
 
-      );
+      if (!response.ok) {
 
-      const data = await response.json();
+        throw new Error(
 
-      if (!response.ok) {
+          data.message || "Login failed."
 
-        throw new Error(
+        );
 
-          data.message || "Login failed."
+      }
 
-        );
+      setCurrentUser(trimmedEmail);
 
-      }
+      setAuthScreen("app");
 
-      setCurrentUser(trimmedEmail);
+      setAuthMessage("");
 
-      setAuthScreen("app");
+      setEmail("");
 
-      setAuthMessage("");
+    } catch (error) {
 
-      setEmail("");
+      console.error(error);
 
-    } catch (error) {
+      setAuthMessage(
 
-      console.error(error);
+        error.message ||
 
-      setAuthMessage(
+        "Could not connect to the Noteman AI server."
 
-        error.message ||
+      );
 
-          "Could not connect to the Noteman AI server."
+    } finally {
 
-      );
+      setAuthLoading(false);
 
-    } finally {
+    }
 
-      setAuthLoading(false);
+  };
 
-    }
+  /*
 
-  };
+    ========================================
 
-  /*
+    SIGNUP
 
-    ========================================
+    ========================================
 
-    SIGNUP
+  */
 
-    ========================================
+  const handleSignup = async () => {
 
-  */
+    setAuthMessage("");
 
-  const handleSignup = async () => {
+    const trimmedEmail =
 
-    setAuthMessage("");
+      email.trim().toLowerCase();
 
-    const trimmedEmail =
+    if (!validateEmail(trimmedEmail)) {
 
-      email.trim().toLowerCase();
+      setAuthMessage(
 
-    if (!validateEmail(trimmedEmail)) {
+        "Please enter a valid email address."
 
-      setAuthMessage(
+      );
 
-        "Please enter a valid email address."
+      return;
 
-      );
+    }
 
-      return;
+    setAuthLoading(true);
 
-    }
+    try {
 
-    setAuthLoading(true);
+      const response = await fetch(
+        `${import.meta.env.VITE_API_URL}/api/auth/signup`,
+        {
 
-    try {
+          method: "POST",
 
-      const response = await fetch(
+          headers: {
 
-        "http://localhost:8000/api/auth/signup",
+            "Content-Type": "application/json",
 
-        {
+          },
 
-          method: "POST",
+          body: JSON.stringify({
 
-          headers: {
+            email: trimmedEmail,
 
-            "Content-Type": "application/json",
+          }),
 
-          },
+        }
 
-          body: JSON.stringify({
+      );
 
-            email: trimmedEmail,
+      const data = await response.json();
 
-          }),
+      if (!response.ok) {
 
-        }
+        throw new Error(
 
-      );
+          data.message || "Could not send OTP."
 
-      const data = await response.json();
+        );
 
-      if (!response.ok) {
+      }
 
-        throw new Error(
+      setEmail(trimmedEmail);
 
-          data.message || "Could not send OTP."
+      setOtp("");
 
-        );
+      setAuthMessage(
 
-      }
+        "OTP sent successfully. Check your email."
 
-      setEmail(trimmedEmail);
+      );
 
-      setOtp("");
+      setAuthScreen("verify");
 
-      setAuthMessage(
+    } catch (error) {
 
-        "OTP sent successfully. Check your email."
+      console.error(error);
 
-      );
+      setAuthMessage(
 
-      setAuthScreen("verify");
+        error.message ||
 
-    } catch (error) {
+        "Could not send OTP."
 
-      console.error(error);
+      );
 
-      setAuthMessage(
+    } finally {
 
-        error.message ||
+      setAuthLoading(false);
 
-          "Could not send OTP."
+    }
 
-      );
+  };
 
-    } finally {
+  /*
 
-      setAuthLoading(false);
+    ========================================
 
-    }
+    VERIFY OTP
 
-  };
+    ========================================
 
-  /*
+  */
 
-    ========================================
+  const handleVerifyOTP = async () => {
 
-    VERIFY OTP
+    setAuthMessage("");
 
-    ========================================
+    const trimmedEmail =
 
-  */
+      email.trim().toLowerCase();
 
-  const handleVerifyOTP = async () => {
+    const trimmedOtp = otp.trim();
 
-    setAuthMessage("");
+    if (!validateEmail(trimmedEmail)) {
 
-    const trimmedEmail =
+      setAuthMessage(
 
-      email.trim().toLowerCase();
+        "Please enter a valid email address."
 
-    const trimmedOtp = otp.trim();
+      );
 
-    if (!validateEmail(trimmedEmail)) {
+      return;
 
-      setAuthMessage(
+    }
 
-        "Please enter a valid email address."
+    if (!/^\d{6}$/.test(trimmedOtp)) {
 
-      );
+      setAuthMessage(
 
-      return;
+        "Please enter the 6-digit OTP."
 
-    }
+      );
 
-    if (!/^\d{6}$/.test(trimmedOtp)) {
+      return;
 
-      setAuthMessage(
+    }
 
-        "Please enter the 6-digit OTP."
+    setAuthLoading(true);
 
-      );
+    try {
 
-      return;
+      const response = await fetch(
+  
+        `${import.meta.env.VITE_API_URL}/api/auth/verify`,
 
-    }
+        {
 
-    setAuthLoading(true);
+          method: "POST",
 
-    try {
+          headers: {
 
-      const response = await fetch(
+            "Content-Type": "application/json",
 
-        "http://localhost:8000/api/auth/verify",
+          },
 
-        {
+          body: JSON.stringify({
 
-          method: "POST",
+            email: trimmedEmail,
 
-          headers: {
+            otp: trimmedOtp,
 
-            "Content-Type": "application/json",
+          }),
 
-          },
+        }
 
-          body: JSON.stringify({
+      );
 
-            email: trimmedEmail,
+      const data = await response.json();
 
-            otp: trimmedOtp,
+      if (!response.ok) {
 
-          }),
+        throw new Error(
 
-        }
+          data.message ||
 
-      );
+          "OTP verification failed."
 
-      const data = await response.json();
+        );
 
-      if (!response.ok) {
+      }
 
-        throw new Error(
+      setCurrentUser(trimmedEmail);
 
-          data.message ||
+      setAuthScreen("app");
 
-            "OTP verification failed."
+      setAuthMessage("");
 
-        );
+      setOtp("");
 
-      }
+    } catch (error) {
 
-      setCurrentUser(trimmedEmail);
+      console.error(error);
 
-      setAuthScreen("app");
+      setAuthMessage(
 
-      setAuthMessage("");
+        error.message ||
 
-      setOtp("");
+        "Could not verify the OTP."
 
-    } catch (error) {
+      );
 
-      console.error(error);
+    } finally {
 
-      setAuthMessage(
+      setAuthLoading(false);
 
-        error.message ||
+    }
 
-          "Could not verify the OTP."
+  };
 
-      );
+  /*
 
-    } finally {
+    ========================================
 
-      setAuthLoading(false);
+    GUEST MODE
 
-    }
+    ========================================
 
-  };
+  */
 
-  /*
+  const handleGuest = () => {
 
-    ========================================
+    setCurrentUser(null);
 
-    GUEST MODE
+    setAuthScreen("app");
 
-    ========================================
+    setAuthMessage("");
 
-  */
+  };
 
-  const handleGuest = () => {
+  /*
 
-    setCurrentUser(null);
+    ========================================
 
-    setAuthScreen("app");
+    LOAD LECTURE HISTORY
 
-    setAuthMessage("");
+    ========================================
 
-  };
+  */
 
-  /*
+  const loadLectureHistory = async () => {
 
-    ========================================
+    if (!currentUser) {
 
-    LOAD LECTURE HISTORY
+      return;
 
-    ========================================
+    }
 
-  */
+    setHistoryLoading(true);
 
-  const loadLectureHistory = async () => {
+    try {
 
-    if (!currentUser) {
+      const response = await fetch(
 
-      return;
+       `${import.meta.env.VITE_API_URL}/api/lectures/${encodeURIComponent(
+          currentUser
 
-    }
+        )}`
 
-    setHistoryLoading(true);
+      );
 
-    try {
+      const data = await response.json();
 
-      const response = await fetch(
+      if (!response.ok) {
 
-        `http://localhost:8000/api/lectures/${encodeURIComponent(
+        throw new Error(
 
-          currentUser
+          data.message ||
 
-        )}`
+          "Could not load lecture history."
 
-      );
+        );
 
-      const data = await response.json();
+      }
 
-      if (!response.ok) {
+      setLectureHistory(data.lectures || []);
 
-        throw new Error(
+    } catch (error) {
 
-          data.message ||
+      console.error(error);
 
-            "Could not load lecture history."
+      setMessage(
 
-        );
+        error.message ||
 
-      }
+        "Could not load lecture history."
 
-      setLectureHistory(data.lectures || []);
+      );
 
-    } catch (error) {
+    } finally {
 
-      console.error(error);
+      setHistoryLoading(false);
 
-      setMessage(
+    }
 
-        error.message ||
+  };
 
-          "Could not load lecture history."
+  /*
 
-      );
+    Load history whenever a logged-in user
 
-    } finally {
+    enters the application.
 
-      setHistoryLoading(false);
+  */
 
-    }
+  useEffect(() => {
 
-  };
+    if (currentUser) {
 
-  /*
+      loadLectureHistory();
 
-    Load history whenever a logged-in user
+    } else {
 
-    enters the application.
+      setLectureHistory([]);
 
-  */
+    }
 
-  useEffect(() => {
+  }, [currentUser]);
 
-    if (currentUser) {
+  /*
 
-      loadLectureHistory();
+    ========================================
 
-    } else {
+    LOGOUT
 
-      setLectureHistory([]);
+    ========================================
 
-    }
+  */
 
-  }, [currentUser]);
+  const handleLogout = () => {
 
-  /*
+    setCurrentUser(null);
 
-    ========================================
+    setAuthScreen("welcome");
 
-    LOGOUT
+    setEmail("");
 
-    ========================================
+    setOtp("");
 
-  */
+    setStudyNotes("");
 
-  const handleLogout = () => {
+    setYoutubeUrl("");
 
-    setCurrentUser(null);
+    setMessage("");
 
-    setAuthScreen("welcome");
+    setCopied(false);
 
-    setEmail("");
+    setLectureHistory([]);
 
-    setOtp("");
+    setShowHistory(false);
 
-    setStudyNotes("");
+    setSelectedLectureId(null);
 
-    setYoutubeUrl("");
+    setLectureSaved(false);
 
-    setMessage("");
+    setShowExpiryWarning(false);
 
-    setCopied(false);
+  };
 
-    setLectureHistory([]);
 
-    setShowHistory(false);
-
-    setSelectedLectureId(null);
-
-    setLectureSaved(false);
-
-    setShowExpiryWarning(false);
-
-  };
-
- 
   /*
     ========================================
     VALIDATE YOUTUBE URL
@@ -1201,1156 +1196,1155 @@ function App() {
       return false;
     }
   };
-/*
-    ========================================
+  /*
+      ========================================
+  
+      ANALYZE YOUTUBE LECTURE
+  
+      ========================================
+  
+    */
 
-    ANALYZE YOUTUBE LECTURE
+  const handleAnalyze = async () => {
 
-    ========================================
+    setMessage("");
 
-  */
+    setStudyNotes("");
 
-  const handleAnalyze = async () => {
+    setCopied(false);
 
-    setMessage("");
+    setLectureSaved(false);
 
-    setStudyNotes("");
+    setSelectedLectureId(null);
 
-    setCopied(false);
+    setShowHistory(false);
 
-    setLectureSaved(false);
+    const trimmedUrl = youtubeUrl.trim();
 
-    setSelectedLectureId(null);
+    if (!trimmedUrl) {
 
-    setShowHistory(false);
+      setMessage(
 
-    const trimmedUrl = youtubeUrl.trim();
+        "Please enter a YouTube video URL."
 
-    if (!trimmedUrl) {
+      );
 
-      setMessage(
+      return;
 
-        "Please enter a YouTube video URL."
+    }
 
-      );
+    if (!validateYouTubeUrl(trimmedUrl)) {
 
-      return;
+      setMessage(
 
-    }
+        "Please enter a valid YouTube video URL."
 
-    if (!validateYouTubeUrl(trimmedUrl)) {
+      );
 
-      setMessage(
+      return;
 
-        "Please enter a valid YouTube video URL."
+    }
 
-      );
+    setLoading(true);
 
-      return;
+    try {
 
-    }
+      const response = await fetch(
+   
+        `${import.meta.env.VITE_API_URL}/api/analyze`,
+        {
 
-    setLoading(true);
+          method: "POST",
 
-    try {
+          headers: {
 
-      const response = await fetch(
+            "Content-Type": "application/json",
 
-        "http://localhost:8000/api/analyze",
+          },
 
-        {
+          body: JSON.stringify({
 
-          method: "POST",
+            url: trimmedUrl,
 
-          headers: {
+            outputLanguage,
 
-            "Content-Type": "application/json",
+          }),
 
-          },
+        }
 
-          body: JSON.stringify({
+      );
 
-            url: trimmedUrl,
+      const data = await response.json();
 
-            outputLanguage,
+      if (!response.ok) {
 
-          }),
+        throw new Error(
 
-        }
+          data.message ||
 
-      );
+          "Could not analyze the lecture."
 
-      const data = await response.json();
+        );
 
-      if (!response.ok) {
+      }
 
-        throw new Error(
+      setStudyNotes(data.studyNotes || "");
 
-          data.message ||
+      setMessage(
 
-            "Could not analyze the lecture."
+        "Lecture analyzed successfully • " +
 
-        );
+        data.segmentCount +
 
-      }
+        " transcript segments processed"
 
-      setStudyNotes(data.studyNotes || "");
+      );
 
-      setMessage(
+      /*
 
-        "Lecture analyzed successfully • " +
+        Show the 24-hour warning after
 
-          data.segmentCount +
+        notes have successfully been generated.
 
-          " transcript segments processed"
+      */
 
-      );
+      setShowExpiryWarning(true);
 
-      /*
+    } catch (error) {
 
-        Show the 24-hour warning after
+      console.error(error);
 
-        notes have successfully been generated.
+      setMessage(
 
-      */
+        error.message ||
 
-      setShowExpiryWarning(true);
+        "Could not connect to the Noteman AI server."
 
-    } catch (error) {
+      );
 
-      console.error(error);
+    } finally {
 
-      setMessage(
+      setLoading(false);
 
-        error.message ||
+    }
 
-          "Could not connect to the Noteman AI server."
+  };
 
-      );
+  /*
 
-    } finally {
+    ========================================
 
-      setLoading(false);
+    SAVE CURRENT LECTURE
 
-    }
+    ========================================
 
-  };
+  */
 
-  /*
+  const handleSaveLecture = async () => {
 
-    ========================================
+    if (!currentUser) {
 
-    SAVE CURRENT LECTURE
+      setMessage(
 
-    ========================================
+        "Please login or create an account to save lecture history."
 
-  */
+      );
 
-  const handleSaveLecture = async () => {
+      return;
 
-    if (!currentUser) {
+    }
 
-      setMessage(
+    if (!studyNotes || !youtubeUrl) {
 
-        "Please login or create an account to save lecture history."
+      setMessage(
 
-      );
+        "There are no lecture notes available to save."
 
-      return;
+      );
 
-    }
+      return;
 
-    if (!studyNotes || !youtubeUrl) {
+    }
 
-      setMessage(
+    setSavingLecture(true);
 
-        "There are no lecture notes available to save."
+    try {
 
-      );
+      const response = await fetch(
+   
+        `${import.meta.env.VITE_API_URL}/api/lectures`,
 
-      return;
+        {
 
-    }
+          method: "POST",
 
-    setSavingLecture(true);
+          headers: {
 
-    try {
+            "Content-Type": "application/json",
 
-      const response = await fetch(
+          },
 
-        "http://localhost:8000/api/lectures",
+          body: JSON.stringify({
 
-        {
+            userEmail: currentUser,
 
-          method: "POST",
+            youtubeUrl: youtubeUrl,
 
-          headers: {
+            studyNotes: studyNotes,
 
-            "Content-Type": "application/json",
+            outputLanguage: outputLanguage,
 
-          },
+          }),
 
-          body: JSON.stringify({
+        }
 
-            userEmail: currentUser,
+      );
 
-            youtubeUrl: youtubeUrl,
+      const data = await response.json();
 
-            studyNotes: studyNotes,
+      if (!response.ok) {
 
-            outputLanguage: outputLanguage,
+        throw new Error(
 
-          }),
+          data.message ||
 
-        }
+          "Could not save the lecture."
 
-      );
+        );
 
-      const data = await response.json();
+      }
 
-      if (!response.ok) {
+      setLectureSaved(true);
 
-        throw new Error(
+      setMessage(
 
-          data.message ||
+        "Lecture saved successfully. It will be available for 24 hours."
 
-            "Could not save the lecture."
+      );
 
-        );
+      /*
 
-      }
+        Refresh My Lectures immediately.
 
-      setLectureSaved(true);
+      */
 
-      setMessage(
+      await loadLectureHistory();
 
-        "Lecture saved successfully. It will be available for 24 hours."
+    } catch (error) {
 
-      );
+      console.error(error);
 
-      /*
+      setMessage(
 
-        Refresh My Lectures immediately.
+        error.message ||
 
-      */
+        "Could not save the lecture."
 
-      await loadLectureHistory();
+      );
 
-    } catch (error) {
+    } finally {
 
-      console.error(error);
+      setSavingLecture(false);
 
-      setMessage(
+    }
 
-        error.message ||
+  };
 
-          "Could not save the lecture."
+  /*
 
-      );
+    ========================================
 
-    } finally {
+    OPEN SAVED LECTURE
 
-      setSavingLecture(false);
+    ========================================
 
-    }
+  */
 
-  };
+  const handleOpenLecture = (lecture) => {
 
-  /*
+    setStudyNotes(lecture.studyNotes);
 
-    ========================================
+    setYoutubeUrl(lecture.youtubeUrl);
 
-    OPEN SAVED LECTURE
+    setOutputLanguage(
 
-    ========================================
+      lecture.outputLanguage ||
 
-  */
+      "same_as_video"
 
-  const handleOpenLecture = (lecture) => {
+    );
 
-    setStudyNotes(lecture.studyNotes);
+    setSelectedLectureId(lecture.id);
 
-    setYoutubeUrl(lecture.youtubeUrl);
+    setLectureSaved(true);
 
-    setOutputLanguage(
+    setShowHistory(false);
 
-      lecture.outputLanguage ||
+    setCopied(false);
 
-        "same_as_video"
+    setMessage(
 
-    );
+      "Saved lecture opened. This lecture is available until " +
 
-    setSelectedLectureId(lecture.id);
+      formatDateTime(lecture.expiresAt) +
 
-    setLectureSaved(true);
+      "."
 
-    setShowHistory(false);
+    );
 
-    setCopied(false);
+    window.scrollTo({
 
-    setMessage(
+      top: 0,
 
-      "Saved lecture opened. This lecture is available until " +
+      behavior: "smooth",
 
-        formatDateTime(lecture.expiresAt) +
+    });
 
-        "."
+  };
 
-    );
+  /*
 
-    window.scrollTo({
+    ========================================
 
-      top: 0,
+    DELETE LECTURE
 
-      behavior: "smooth",
+    ========================================
 
-    });
+  */
 
-  };
+  const handleDeleteLecture = async (
 
-  /*
+    lectureId
 
-    ========================================
+  ) => {
 
-    DELETE LECTURE
+    if (!currentUser) {
 
-    ========================================
+      return;
 
-  */
+    }
 
-  const handleDeleteLecture = async (
+    const shouldDelete = window.confirm(
 
-    lectureId
+      "Delete this lecture from your temporary history?"
 
-  ) => {
+    );
 
-    if (!currentUser) {
+    if (!shouldDelete) {
 
-      return;
+      return;
 
-    }
+    }
 
-    const shouldDelete = window.confirm(
+    try {
 
-      "Delete this lecture from your temporary history?"
+      const response = await fetch(
 
-    );
+        `${import.meta.env.VITE_API_URL}/api/lectures/${encodeURIComponent(
 
-    if (!shouldDelete) {
+          currentUser
 
-      return;
+        )}/${lectureId}`,
 
-    }
+        {
 
-    try {
+          method: "DELETE",
 
-      const response = await fetch(
+        }
 
-        `http://localhost:8000/api/lectures/${encodeURIComponent(
+      );
 
-          currentUser
+      const data = await response.json();
 
-        )}/${lectureId}`,
+      if (!response.ok) {
 
-        {
+        throw new Error(
 
-          method: "DELETE",
+          data.message ||
 
-        }
+          "Could not delete the lecture."
 
-      );
+        );
 
-      const data = await response.json();
+      }
 
-      if (!response.ok) {
+      setLectureHistory((previous) =>
 
-        throw new Error(
+        previous.filter(
 
-          data.message ||
+          (lecture) => lecture.id !== lectureId
 
-            "Could not delete the lecture."
+        )
 
-        );
+      );
 
-      }
+      if (selectedLectureId === lectureId) {
 
-      setLectureHistory((previous) =>
+        setSelectedLectureId(null);
 
-        previous.filter(
+        setStudyNotes("");
 
-          (lecture) => lecture.id !== lectureId
+        setYoutubeUrl("");
 
-        )
+        setLectureSaved(false);
 
-      );
+      }
 
-      if (selectedLectureId === lectureId) {
+      setMessage(
 
-        setSelectedLectureId(null);
+        "Lecture deleted successfully."
 
-        setStudyNotes("");
+      );
 
-        setYoutubeUrl("");
+    } catch (error) {
 
-        setLectureSaved(false);
+      console.error(error);
 
-      }
+      setMessage(
 
-      setMessage(
+        error.message ||
 
-        "Lecture deleted successfully."
+        "Could not delete the lecture."
 
-      );
+      );
 
-    } catch (error) {
+    }
 
-      console.error(error);
+  };
 
-      setMessage(
+  /*
 
-        error.message ||
+    ========================================
 
-          "Could not delete the lecture."
+    FORMAT DATE
 
-      );
+    ========================================
 
-    }
+  */
 
-  };
+  const formatDateTime = (dateValue) => {
 
-  /*
+    if (!dateValue) {
 
-    ========================================
+      return "Unknown";
 
-    FORMAT DATE
+    }
 
-    ========================================
+    const date = new Date(dateValue);
 
-  */
+    return date.toLocaleString();
 
-  const formatDateTime = (dateValue) => {
+  };
 
-    if (!dateValue) {
+  /*
 
-      return "Unknown";
+    ========================================
 
-    }
+    COPY NOTES
 
-    const date = new Date(dateValue);
+    ========================================
 
-    return date.toLocaleString();
+  */
 
-  };
+  const handleCopyNotes = async () => {
 
-  /*
+    if (!studyNotes) {
 
-    ========================================
+      return;
 
-    COPY NOTES
+    }
 
-    ========================================
+    try {
 
-  */
+      await navigator.clipboard.writeText(
 
-  const handleCopyNotes = async () => {
+        studyNotes
 
-    if (!studyNotes) {
+      );
 
-      return;
+      setCopied(true);
 
-    }
+      setTimeout(() => {
 
-    try {
+        setCopied(false);
 
-      await navigator.clipboard.writeText(
+      }, 2000);
 
-        studyNotes
+    } catch (error) {
 
-      );
+      console.error(error);
 
-      setCopied(true);
+      setMessage(
 
-      setTimeout(() => {
+        "Could not copy the notes."
 
-        setCopied(false);
+      );
 
-      }, 2000);
+    }
 
-    } catch (error) {
+  };
 
-      console.error(error);
+  /*
 
-      setMessage(
+    ========================================
 
-        "Could not copy the notes."
+    ENTER KEY
 
-      );
+    ========================================
 
-    }
+  */
 
-  };
+  const handleKeyDown = (event) => {
 
-  /*
+    if (
 
-    ========================================
+      event.key === "Enter" &&
 
-    ENTER KEY
+      !loading
 
-    ========================================
+    ) {
 
-  */
+      handleAnalyze();
 
-  const handleKeyDown = (event) => {
+    }
 
-    if (
+  };
 
-      event.key === "Enter" &&
+  /*
 
-      !loading
+    ========================================
 
-    ) {
+    SPLASH SCREEN
 
-      handleAnalyze();
+    ========================================
 
-    }
+  */
 
-  };
+  if (showSplash) {
 
-  /*
+    return (
 
-    ========================================
+      <div className="splash-screen">
 
-    SPLASH SCREEN
+        <div className="splash-content">
 
-    ========================================
+          <div className="brand-animation">
 
-  */
+            <span className="brand-word brand-word-one">
 
-  if (showSplash) {
+              Noteman
 
-    return (
+            </span>
 
-      <div className="splash-screen">
+            <span className="brand-word brand-word-two">
 
-        <div className="splash-content">
+              AI
 
-          <div className="brand-animation">
+            </span>
 
-            <span className="brand-word brand-word-one">
+          </div>
 
-              Noteman
+          <p className="splash-tagline">
 
-            </span>
+            Note making just got easier.
 
-            <span className="brand-word brand-word-two">
+          </p>
 
-              AI
+          <div className="splash-loader">
 
-            </span>
+            <span></span>
 
-          </div>
+            <span></span>
 
-          <p className="splash-tagline">
+            <span></span>
 
-            Note making just got easier.
+          </div>
 
-          </p>
+        </div>
 
-          <div className="splash-loader">
+      </div>
 
-            <span></span>
+    );
 
-            <span></span>
+  }
 
-            <span></span>
+  /*
 
-          </div>
+    ========================================
 
-        </div>
+    AUTHENTICATION SCREEN
 
-      </div>
+    ========================================
 
-    );
+  */
 
-  }
+  if (authScreen !== "app") {
 
-  /*
+    return (
 
-    ========================================
+      <div className="auth-screen">
 
-    AUTHENTICATION SCREEN
+        <div className="auth-card">
 
-    ========================================
+          <div className="auth-brand">
 
-  */
+            <div className="brand-icon">
 
-  if (authScreen !== "app") {
+              N
 
-    return (
+            </div>
 
-      <div className="auth-screen">
+            <div>
 
-        <div className="auth-card">
+              <h1>Noteman AI</h1>
 
-          <div className="auth-brand">
+              <span>
 
-            <div className="brand-icon">
+                AI Study Notes
 
-              N
+              </span>
 
-            </div>
+            </div>
 
-            <div>
+          </div>
 
-              <h1>Noteman AI</h1>
+          {authScreen === "welcome" && (
 
-              <span>
+            <>
 
-                AI Study Notes
+              <div className="auth-heading">
 
-              </span>
+                <h2>
 
-            </div>
+                  Study smarter with
 
-          </div>
+                  <span>
 
-          {authScreen === "welcome" && (
+                    {" "}
 
-            <>
+                    Noteman AI.
 
-              <div className="auth-heading">
+                  </span>
 
-                <h2>
+                </h2>
 
-                  Study smarter with
+                <p>
 
-                  <span>
+                  Turn YouTube lectures into
 
-                    {" "}
+                  detailed, organized study notes.
 
-                    Noteman AI.
+                </p>
 
-                  </span>
+              </div>
 
-                </h2>
+              <div className="auth-buttons">
 
-                <p>
+                <button
 
-                  Turn YouTube lectures into
+                  className="auth-primary-button"
 
-                  detailed, organized study notes.
+                  onClick={() => {
 
-                </p>
+                    setAuthMessage("");
 
-              </div>
+                    setAuthScreen("login");
 
-              <div className="auth-buttons">
+                  }}
 
-                <button
+                >
 
-                  className="auth-primary-button"
+                  Login
 
-                  onClick={() => {
+                </button>
 
-                    setAuthMessage("");
+                <button
 
-                    setAuthScreen("login");
+                  className="auth-secondary-button"
 
-                  }}
+                  onClick={() => {
 
-                >
+                    setAuthMessage("");
 
-                  Login
+                    setAuthScreen("signup");
 
-                </button>
+                  }}
 
-                <button
+                >
 
-                  className="auth-secondary-button"
+                  Create Account
 
-                  onClick={() => {
+                </button>
 
-                    setAuthMessage("");
+                <button
 
-                    setAuthScreen("signup");
+                  className="guest-button"
 
-                  }}
+                  onClick={handleGuest}
 
-                >
+                >
 
-                  Create Account
+                  Continue as Guest
 
-                </button>
+                </button>
 
-                <button
+              </div>
 
-                  className="guest-button"
+              <p className="guest-info">
 
-                  onClick={handleGuest}
+                You can use Noteman AI without an
 
-                >
+                account. Guest notes won't be saved
 
-                  Continue as Guest
+                for future visits.
 
-                </button>
+              </p>
 
-              </div>
+            </>
 
-              <p className="guest-info">
+          )}
 
-                You can use Noteman AI without an
+          {authScreen === "login" && (
 
-                account. Guest notes won't be saved
+            <>
 
-                for future visits.
+              <div className="auth-heading">
 
-              </p>
+                <h2>
 
-            </>
+                  Welcome back.
 
-          )}
+                </h2>
 
-          {authScreen === "login" && (
+                <p>
 
-            <>
+                  Enter your registered email to
 
-              <div className="auth-heading">
+                  continue.
 
-                <h2>
+                </p>
 
-                  Welcome back.
+              </div>
 
-                </h2>
+              <div className="auth-form">
 
-                <p>
+                <label htmlFor="login-email">
 
-                  Enter your registered email to
+                  Email Address
 
-                  continue.
+                </label>
 
-                </p>
+                <input
 
-              </div>
+                  id="login-email"
 
-              <div className="auth-form">
+                  type="email"
 
-                <label htmlFor="login-email">
+                  placeholder="you@example.com"
 
-                  Email Address
+                  value={email}
 
-                </label>
+                  onChange={(event) =>
 
-                <input
+                    setEmail(
 
-                  id="login-email"
+                      event.target.value
 
-                  type="email"
+                    )
 
-                  placeholder="you@example.com"
+                  }
 
-                  value={email}
+                  onKeyDown={(event) => {
 
-                  onChange={(event) =>
+                    if (
 
-                    setEmail(
+                      event.key === "Enter" &&
 
-                      event.target.value
+                      !authLoading
 
-                    )
+                    ) {
 
-                  }
+                      handleLogin();
 
-                  onKeyDown={(event) => {
+                    }
 
-                    if (
+                  }}
 
-                      event.key === "Enter" &&
+                  disabled={authLoading}
 
-                      !authLoading
+                />
 
-                    ) {
+                <button
 
-                      handleLogin();
+                  className="auth-primary-button"
 
-                    }
+                  onClick={handleLogin}
 
-                  }}
+                  disabled={authLoading}
 
-                  disabled={authLoading}
+                >
 
-                />
+                  {authLoading
 
-                <button
+                    ? "Logging in..."
 
-                  className="auth-primary-button"
+                    : "Login"}
 
-                  onClick={handleLogin}
+                </button>
 
-                  disabled={authLoading}
+              </div>
 
-                >
+              {authMessage && (
 
-                  {authLoading
+                <div className="auth-message">
 
-                    ? "Logging in..."
+                  {authMessage}
 
-                    : "Login"}
+                </div>
 
-                </button>
+              )}
 
-              </div>
+              <div className="auth-links">
 
-              {authMessage && (
+                <button
 
-                <div className="auth-message">
+                  onClick={() => {
 
-                  {authMessage}
+                    setAuthMessage("");
 
-                </div>
+                    setAuthScreen("signup");
 
-              )}
+                  }}
 
-              <div className="auth-links">
+                >
 
-                <button
+                  Create an account
 
-                  onClick={() => {
+                </button>
 
-                    setAuthMessage("");
+                <button
 
-                    setAuthScreen("signup");
+                  onClick={handleGuest}
 
-                  }}
+                >
 
-                >
+                  Continue as Guest
 
-                  Create an account
+                </button>
 
-                </button>
+              </div>
 
-                <button
+            </>
 
-                  onClick={handleGuest}
+          )}
 
-                >
+          {authScreen === "signup" && (
 
-                  Continue as Guest
+            <>
 
-                </button>
+              <div className="auth-heading">
 
-              </div>
+                <h2>
 
-            </>
+                  Create your account.
 
-          )}
+                </h2>
 
-          {authScreen === "signup" && (
+                <p>
 
-            <>
+                  We'll send a verification OTP to
 
-              <div className="auth-heading">
+                  your email.
 
-                <h2>
+                </p>
 
-                  Create your account.
+              </div>
 
-                </h2>
+              <div className="auth-form">
 
-                <p>
+                <label htmlFor="signup-email">
 
-                  We'll send a verification OTP to
+                  Email Address
 
-                  your email.
+                </label>
 
-                </p>
+                <input
 
-              </div>
+                  id="signup-email"
 
-              <div className="auth-form">
+                  type="email"
 
-                <label htmlFor="signup-email">
+                  placeholder="you@example.com"
 
-                  Email Address
+                  value={email}
 
-                </label>
+                  onChange={(event) =>
 
-                <input
+                    setEmail(
 
-                  id="signup-email"
+                      event.target.value
 
-                  type="email"
+                    )
 
-                  placeholder="you@example.com"
+                  }
 
-                  value={email}
+                  onKeyDown={(event) => {
 
-                  onChange={(event) =>
+                    if (
 
-                    setEmail(
+                      event.key === "Enter" &&
 
-                      event.target.value
+                      !authLoading
 
-                    )
+                    ) {
 
-                  }
+                      handleSignup();
 
-                  onKeyDown={(event) => {
+                    }
 
-                    if (
+                  }}
 
-                      event.key === "Enter" &&
+                  disabled={authLoading}
 
-                      !authLoading
+                />
 
-                    ) {
+                <button
 
-                      handleSignup();
+                  className="auth-primary-button"
 
-                    }
+                  onClick={handleSignup}
 
-                  }}
+                  disabled={authLoading}
 
-                  disabled={authLoading}
+                >
 
-                />
+                  {authLoading
 
-                <button
+                    ? "Sending OTP..."
 
-                  className="auth-primary-button"
+                    : "Send OTP"}
 
-                  onClick={handleSignup}
+                </button>
 
-                  disabled={authLoading}
+              </div>
 
-                >
+              {authMessage && (
 
-                  {authLoading
+                <div className="auth-message">
 
-                    ? "Sending OTP..."
+                  {authMessage}
 
-                    : "Send OTP"}
+                </div>
 
-                </button>
+              )}
 
-              </div>
+              <div className="auth-links">
 
-              {authMessage && (
+                <button
 
-                <div className="auth-message">
+                  onClick={() => {
 
-                  {authMessage}
+                    setAuthMessage("");
 
-                </div>
+                    setAuthScreen("login");
 
-              )}
+                  }}
 
-              <div className="auth-links">
+                >
 
-                <button
+                  Already have an account?
 
-                  onClick={() => {
+                </button>
 
-                    setAuthMessage("");
+                <button
 
-                    setAuthScreen("login");
+                  onClick={handleGuest}
 
-                  }}
+                >
 
-                >
+                  Continue as Guest
 
-                  Already have an account?
+                </button>
 
-                </button>
+              </div>
 
-                <button
+            </>
 
-                  onClick={handleGuest}
+          )}
 
-                >
+          {authScreen === "verify" && (
 
-                  Continue as Guest
+            <>
 
-                </button>
+              <div className="auth-heading">
 
-              </div>
+                <h2>
 
-            </>
+                  Verify your email.
 
-          )}
+                </h2>
 
-          {authScreen === "verify" && (
+                <p>
 
-            <>
+                  Enter the 6-digit OTP sent to:
 
-              <div className="auth-heading">
+                </p>
 
-                <h2>
+                <strong className="otp-email">
 
-                  Verify your email.
+                  {email}
 
-                </h2>
+                </strong>
 
-                <p>
+              </div>
 
-                  Enter the 6-digit OTP sent to:
+              <div className="auth-form">
 
-                </p>
+                <label htmlFor="signup-otp">
 
-                <strong className="otp-email">
+                  Verification OTP
 
-                  {email}
+                </label>
 
-                </strong>
+                <input
 
-              </div>
+                  id="signup-otp"
 
-              <div className="auth-form">
+                  type="text"
 
-                <label htmlFor="signup-otp">
+                  inputMode="numeric"
 
-                  Verification OTP
+                  maxLength="6"
 
-                </label>
+                  placeholder="000000"
 
-                <input
+                  value={otp}
 
-                  id="signup-otp"
+                  onChange={(event) =>
 
-                  type="text"
+                    setOtp(
 
-                  inputMode="numeric"
+                      event.target.value.replace(
 
-                  maxLength="6"
+                        /\D/g,
 
-                  placeholder="000000"
+                        ""
 
-                  value={otp}
+                      )
 
-                  onChange={(event) =>
+                    )
 
-                    setOtp(
+                  }
 
-                      event.target.value.replace(
+                  onKeyDown={(event) => {
 
-                        /\D/g,
+                    if (
 
-                        ""
+                      event.key === "Enter" &&
 
-                      )
+                      !authLoading
 
-                    )
+                    ) {
 
-                  }
+                      handleVerifyOTP();
 
-                  onKeyDown={(event) => {
+                    }
 
-                    if (
+                  }}
 
-                      event.key === "Enter" &&
+                  disabled={authLoading}
 
-                      !authLoading
+                />
 
-                    ) {
+                <button
 
-                      handleVerifyOTP();
+                  className="auth-primary-button"
 
-                    }
+                  onClick={handleVerifyOTP}
 
-                  }}
+                  disabled={authLoading}
 
-                  disabled={authLoading}
+                >
 
-                />
+                  {authLoading
 
-                <button
+                    ? "Verifying..."
 
-                  className="auth-primary-button"
+                    : "Verify & Continue"}
 
-                  onClick={handleVerifyOTP}
+                </button>
 
-                  disabled={authLoading}
+              </div>
 
-                >
+              {authMessage && (
 
-                  {authLoading
+                <div className="auth-message">
 
-                    ? "Verifying..."
+                  {authMessage}
 
-                    : "Verify & Continue"}
+                </div>
 
-                </button>
+              )}
 
-              </div>
+              <div className="auth-links">
 
-              {authMessage && (
+                <button
 
-                <div className="auth-message">
+                  onClick={() => {
 
-                  {authMessage}
+                    setOtp("");
 
-                </div>
+                    setAuthMessage("");
 
-              )}
+                    setAuthScreen("signup");
 
-              <div className="auth-links">
+                  }}
 
-                <button
+                >
 
-                  onClick={() => {
+                  Change Email
 
-                    setOtp("");
+                </button>
 
-                    setAuthMessage("");
+                <button
 
-                    setAuthScreen("signup");
+                  onClick={handleGuest}
 
-                  }}
+                >
 
-                >
+                  Continue as Guest
 
-                  Change Email
+                </button>
 
-                </button>
+              </div>
 
-                <button
+            </>
 
-                  onClick={handleGuest}
+          )}
 
-                >
+        </div>
 
-                  Continue as Guest
+      </div>
 
-                </button>
+    );
 
-              </div>
+  }
 
-            </>
+  /*
 
-          )}
+    ========================================
 
-        </div>
+    MAIN APPLICATION
 
-      </div>
+    ========================================
 
-    );
+  */
 
-  }
+  return (
 
-  /*
+    <div className="app">
 
-    ========================================
-
-    MAIN APPLICATION
-
-    ========================================
-
-  */
-
-  return (
-
-    <div className="app">
-
-      {/*
+      {/*
 
         ====================================
 
@@ -2360,125 +2354,125 @@ function App() {
 
       */}
 
-      <header className="navbar">
+      <header className="navbar">
 
-        <div className="navbar-brand">
+        <div className="navbar-brand">
 
-          <span className="brand-icon">
+          <span className="brand-icon">
 
-            N
+            N
 
-          </span>
+          </span>
 
-          <div>
+          <div>
 
-            <h1>
+            <h1>
 
-              Noteman AI
+              Noteman AI
 
-            </h1>
+            </h1>
 
-            <span className="brand-subtitle">
+            <span className="brand-subtitle">
 
-              AI Study Notes
+              AI Study Notes
 
-            </span>
+            </span>
 
-          </div>
+          </div>
 
-        </div>
+        </div>
 
-        <div className="navbar-status">
+        <div className="navbar-status">
 
-          <span className="status-dot"></span>
+          <span className="status-dot"></span>
 
-          {currentUser ? (
+          {currentUser ? (
 
-            <>
+            <>
 
-              <span>
+              <span>
 
-                {currentUser}
+                {currentUser}
 
-              </span>
+              </span>
 
-              <button
+              <button
 
-                className="history-navbar-button"
+                className="history-navbar-button"
 
-                onClick={() => {
+                onClick={() => {
 
-                  setShowHistory(
+                  setShowHistory(
 
-                    (previous) => !previous
+                    (previous) => !previous
 
-                  );
+                  );
 
-                  if (!showHistory) {
+                  if (!showHistory) {
 
-                    loadLectureHistory();
+                    loadLectureHistory();
 
-                  }
+                  }
 
-                }}
+                }}
 
-              >
+              >
 
-                My Lectures
+                My Lectures
 
-              </button>
+              </button>
 
-              <button
+              <button
 
-                className="logout-button"
+                className="logout-button"
 
-                onClick={handleLogout}
+                onClick={handleLogout}
 
-              >
+              >
 
-                Logout
+                Logout
 
-              </button>
+              </button>
 
-            </>
+            </>
 
-          ) : (
+          ) : (
 
-            <>
+            <>
 
-              <span>
+              <span>
 
-                Guest Mode
+                Guest Mode
 
-              </span>
+              </span>
 
-              <button
+              <button
 
-                className="login-navbar-button"
+                className="login-navbar-button"
 
-                onClick={() => {
+                onClick={() => {
 
-                  setAuthMessage("");
+                  setAuthMessage("");
 
-                  setAuthScreen("welcome");
+                  setAuthScreen("welcome");
 
-                }}
+                }}
 
-              >
+              >
 
-                Login / Sign Up
+                Login / Sign Up
 
-              </button>
+              </button>
 
-            </>
+            </>
 
-          )}
+          )}
 
-        </div>
+        </div>
 
-      </header>
+      </header>
 
-      {/*
+      {/*
 
         ====================================
 
@@ -2488,67 +2482,67 @@ function App() {
 
       */}
 
-      {showExpiryWarning && (
+      {showExpiryWarning && (
 
-        <div className="expiry-overlay">
+        <div className="expiry-overlay">
 
-          <div className="expiry-modal">
+          <div className="expiry-modal">
 
-            <div className="expiry-icon">
+            <div className="expiry-icon">
 
-              ⚠
+              ⚠
 
-            </div>
+            </div>
 
-            <h2>
+            <h2>
 
-              Your lecture notes are temporary
+              Your lecture notes are temporary
 
-            </h2>
+            </h2>
 
-            <p>
+            <p>
 
-              These lecture notes will only be
+              These lecture notes will only be
 
-              available for <strong>24 hours</strong>.
+              available for <strong>24 hours</strong>.
 
-            </p>
+            </p>
 
-            <p>
+            <p>
 
-              Please copy or download them somewhere
+              Please copy or download them somewhere
 
-              else if you want to keep them
+              else if you want to keep them
 
-              permanently.
+              permanently.
 
-            </p>
+            </p>
 
-            <button
+            <button
 
-              className="expiry-close-button"
+              className="expiry-close-button"
 
-              onClick={() => {
+              onClick={() => {
 
-                setShowExpiryWarning(false);
+                setShowExpiryWarning(false);
 
-              }}
+              }}
 
-            >
+            >
 
-              Close
+              Close
 
-            </button>
+            </button>
 
-          </div>
+          </div>
 
-        </div>
+        </div>
 
-      )}
+      )}
 
-      <main className="main-content">
+      <main className="main-content">
 
-        {/*
+        {/*
 
           ==================================
 
@@ -2558,231 +2552,231 @@ function App() {
 
         */}
 
-        {showHistory && currentUser && (
+        {showHistory && currentUser && (
 
-          <section className="history-section">
+          <section className="history-section">
 
-            <div className="history-header">
+            <div className="history-header">
 
-              <div>
+              <div>
 
-                <div className="notes-label">
+                <div className="notes-label">
 
-                  TEMPORARY HISTORY
+                  TEMPORARY HISTORY
 
-                </div>
+                </div>
 
-                <h2>
+                <h2>
 
-                  My Lectures
+                  My Lectures
 
-                </h2>
+                </h2>
 
-                <p>
+                <p>
 
-                  Saved lectures remain available
+                  Saved lectures remain available
 
-                  for 24 hours only.
+                  for 24 hours only.
 
-                </p>
+                </p>
 
-              </div>
+              </div>
 
-              <button
+              <button
 
-                className="history-refresh-button"
+                className="history-refresh-button"
 
-                onClick={loadLectureHistory}
+                onClick={loadLectureHistory}
 
-                disabled={historyLoading}
+                disabled={historyLoading}
 
-              >
+              >
 
-                {historyLoading
+                {historyLoading
 
-                  ? "Refreshing..."
+                  ? "Refreshing..."
 
-                  : "Refresh"}
+                  : "Refresh"}
 
-              </button>
+              </button>
 
-            </div>
+            </div>
 
-            {historyLoading ? (
+            {historyLoading ? (
 
-              <div className="history-empty">
+              <div className="history-empty">
 
-                Loading your lectures...
+                Loading your lectures...
 
-              </div>
+              </div>
 
-            ) : lectureHistory.length === 0 ? (
+            ) : lectureHistory.length === 0 ? (
 
-              <div className="history-empty">
+              <div className="history-empty">
 
-                <div className="history-empty-icon">
+                <div className="history-empty-icon">
 
-                  ◫
+                  ◫
 
-                </div>
+                </div>
 
-                <h3>
+                <h3>
 
-                  No saved lectures
+                  No saved lectures
 
-                </h3>
+                </h3>
 
-                <p>
+                <p>
 
-                  Your saved lectures will appear
+                  Your saved lectures will appear
 
-                  here and remain available for
+                  here and remain available for
 
-                  24 hours.
+                  24 hours.
 
-                </p>
+                </p>
 
-              </div>
+              </div>
 
-            ) : (
+            ) : (
 
-              <div className="history-list">
+              <div className="history-list">
 
-                {lectureHistory.map(
+                {lectureHistory.map(
 
-                  (lecture) => (
+                  (lecture) => (
 
-                    <div
+                    <div
 
-                      className={
+                      className={
 
-                        selectedLectureId ===
+                        selectedLectureId ===
 
-                        lecture.id
+                          lecture.id
 
-                          ? "history-item history-item-selected"
+                          ? "history-item history-item-selected"
 
-                          : "history-item"
+                          : "history-item"
 
-                      }
+                      }
 
-                      key={lecture.id}
+                      key={lecture.id}
 
-                    >
+                    >
 
-                      <div className="history-item-main">
+                      <div className="history-item-main">
 
-                        <div className="history-item-icon">
+                        <div className="history-item-icon">
 
-                          ▶
+                          ▶
 
-                        </div>
+                        </div>
 
-                        <div className="history-item-info">
+                        <div className="history-item-info">
 
-                          <h3>
+                          <h3>
 
-                            YouTube Lecture
+                            YouTube Lecture
 
-                          </h3>
+                          </h3>
 
-                          <p className="history-url">
+                          <p className="history-url">
 
-                            {lecture.youtubeUrl}
+                            {lecture.youtubeUrl}
 
-                          </p>
+                          </p>
 
-                          <div className="history-meta">
+                          <div className="history-meta">
 
-                            <span>
+                            <span>
 
-                              Saved:{" "}
+                              Saved:{" "}
 
-                              {formatDateTime(
+                              {formatDateTime(
 
-                                lecture.createdAt
+                                lecture.createdAt
 
-                              )}
+                              )}
 
-                            </span>
+                            </span>
 
-                            <span>
+                            <span>
 
-                              Expires:{" "}
+                              Expires:{" "}
 
-                              {formatDateTime(
+                              {formatDateTime(
 
-                                lecture.expiresAt
+                                lecture.expiresAt
 
-                              )}
+                              )}
 
-                            </span>
+                            </span>
 
-                          </div>
+                          </div>
 
-                        </div>
+                        </div>
 
-                      </div>
+                      </div>
 
-                      <div className="history-item-actions">
+                      <div className="history-item-actions">
 
-                        <button
+                        <button
 
-                          className="history-open-button"
+                          className="history-open-button"
 
-                          onClick={() =>
+                          onClick={() =>
 
-                            handleOpenLecture(
+                            handleOpenLecture(
 
-                              lecture
+                              lecture
 
-                            )
+                            )
 
-                          }
+                          }
 
-                        >
+                        >
 
-                          Open
+                          Open
 
-                        </button>
+                        </button>
 
-                        <button
+                        <button
 
-                          className="history-delete-button"
+                          className="history-delete-button"
 
-                          onClick={() =>
+                          onClick={() =>
 
-                            handleDeleteLecture(
+                            handleDeleteLecture(
 
-                              lecture.id
+                              lecture.id
 
-                            )
+                            )
 
-                          }
+                          }
 
-                        >
+                        >
 
-                          Delete
+                          Delete
 
-                        </button>
+                        </button>
 
-                      </div>
+                      </div>
 
-                    </div>
+                    </div>
 
-                  )
+                  )
 
-                )}
+                )}
 
-              </div>
+              </div>
 
-            )}
+            )}
 
-          </section>
+          </section>
 
-        )}
+        )}
 
-        {/*
+        {/*
 
           ==================================
 
@@ -2792,43 +2786,43 @@ function App() {
 
         */}
 
-        <section className="hero-section">
+        <section className="hero-section">
 
-          <div className="hero-badge">
+          <div className="hero-badge">
 
-            <span>✦</span>
+            <span>✦</span>
 
-            AI-POWERED STUDY ASSISTANT
+            AI-POWERED STUDY ASSISTANT
 
-          </div>
+          </div>
 
-          <h2>
+          <h2>
 
-            Turn lectures into
+            Turn lectures into
 
-            <span>
+            <span>
 
-              {" "}
+              {" "}
 
-              smart study notes.
+              smart study notes.
 
-            </span>
+            </span>
 
-          </h2>
+          </h2>
 
-          <p className="hero-description">
+          <p className="hero-description">
 
-            Paste a YouTube lecture and let
+            Paste a YouTube lecture and let
 
-            Noteman AI organize its transcript
+            Noteman AI organize its transcript
 
-            into detailed, exam-ready study notes.
+            into detailed, exam-ready study notes.
 
-          </p>
+          </p>
 
-        </section>
+        </section>
 
-        {/*
+        {/*
 
           ==================================
 
@@ -2838,213 +2832,213 @@ function App() {
 
         */}
 
-        <section className="analyzer-card">
+        <section className="analyzer-card">
 
-          <div className="card-heading">
+          <div className="card-heading">
 
-            <div>
+            <div>
 
-              <h3>
+              <h3>
 
-                Analyze a Lecture
+                Analyze a Lecture
 
-              </h3>
+              </h3>
 
-              <p>
+              <p>
 
-                Enter a YouTube video to generate
+                Enter a YouTube video to generate
 
-                your notes.
+                your notes.
 
-              </p>
+              </p>
 
-            </div>
+            </div>
 
-            <div className="step-number">
+            <div className="step-number">
 
-              01
+              01
 
-            </div>
+            </div>
 
-          </div>
+          </div>
 
-          <label htmlFor="youtube-url">
+          <label htmlFor="youtube-url">
 
-            YouTube Video URL
+            YouTube Video URL
 
-          </label>
+          </label>
 
-          <div className="url-input-wrapper">
+          <div className="url-input-wrapper">
 
-            <span className="url-icon">
+            <span className="url-icon">
 
-              ▶
+              ▶
 
-            </span>
+            </span>
 
-            <input
+            <input
 
-              id="youtube-url"
+              id="youtube-url"
 
-              type="text"
+              type="text"
 
-              placeholder="https://www.youtube.com/watch?v=..."
+              placeholder="https://www.youtube.com/watch?v=..."
 
-              value={youtubeUrl}
+              value={youtubeUrl}
 
-              onChange={(event) =>
+              onChange={(event) =>
 
-                setYoutubeUrl(
+                setYoutubeUrl(
 
-                  event.target.value
+                  event.target.value
 
-                )
+                )
 
-              }
+              }
 
-              onKeyDown={handleKeyDown}
+              onKeyDown={handleKeyDown}
 
-              disabled={loading}
+              disabled={loading}
 
-            />
+            />
 
-          </div>
+          </div>
 
-          {/*
+          {/*
 
             CONTROLS
 
           */}
 
-          <div className="controls-row">
+          <div className="controls-row">
 
-            <div className="language-control">
+            <div className="language-control">
 
-              <label htmlFor="language">
+              <label htmlFor="language">
 
-                Notes Language
+                Notes Language
 
-              </label>
+              </label>
 
-              <select
+              <select
 
-                id="language"
+                id="language"
 
-                value={outputLanguage}
+                value={outputLanguage}
 
-                onChange={(event) =>
+                onChange={(event) =>
 
-                  setOutputLanguage(
+                  setOutputLanguage(
 
-                    event.target.value
+                    event.target.value
 
-                  )
+                  )
 
-                }
+                }
 
-                disabled={loading}
+                disabled={loading}
 
-              >
+              >
 
-                <option value="same_as_video">
+                <option value="same_as_video">
 
-                  Same as Video
+                  Same as Video
 
-                </option>
+                </option>
 
-                <option value="english">
+                <option value="english">
 
-                  English
+                  English
 
-                </option>
+                </option>
 
-                <option value="hindi">
+                <option value="hindi">
 
-                  Hindi (देवनागरी)
+                  Hindi (देवनागरी)
 
-                </option>
+                </option>
 
-              </select>
+              </select>
 
-            </div>
+            </div>
 
-            <button
+            <button
 
-              className="analyze-button"
+              className="analyze-button"
 
-              onClick={handleAnalyze}
+              onClick={handleAnalyze}
 
-              disabled={loading}
+              disabled={loading}
 
-            >
+            >
 
-              {loading ? (
+              {loading ? (
 
-                <>
+                <>
 
-                  <span className="button-spinner"></span>
+                  <span className="button-spinner"></span>
 
-                  Analyzing...
+                  Analyzing...
 
-                </>
+                </>
 
-              ) : (
+              ) : (
 
-                <>
+                <>
 
-                  Analyze Lecture
+                  Analyze Lecture
 
-                  <span className="button-arrow">
+                  <span className="button-arrow">
 
-                    →
+                    →
 
-                  </span>
+                  </span>
 
-                </>
+                </>
 
-              )}
+              )}
 
-            </button>
+            </button>
 
-          </div>
+          </div>
 
-          {/*
+          {/*
 
             MESSAGE
 
           */}
 
-          {message && (
+          {message && (
 
-            <div
+            <div
 
-              className={
+              className={
 
-                studyNotes
+                studyNotes
 
-                  ? "message success-message"
+                  ? "message success-message"
 
-                  : "message error-message"
+                  : "message error-message"
 
-              }
+              }
 
-            >
+            >
 
-              <span>
+              <span>
 
-                {studyNotes ? "✓" : "!"}
+                {studyNotes ? "✓" : "!"}
 
-              </span>
+              </span>
 
-              {message}
+              {message}
 
-            </div>
+            </div>
 
-          )}
+          )}
 
-        </section>
+        </section>
 
-        {/*
+        {/*
 
           ==================================
 
@@ -3054,43 +3048,43 @@ function App() {
 
         */}
 
-        {loading && (
+        {loading && (
 
-          <section className="processing-card">
+          <section className="processing-card">
 
-            <div className="processing-animation">
+            <div className="processing-animation">
 
-              <span></span>
+              <span></span>
 
-              <span></span>
+              <span></span>
 
-              <span></span>
+              <span></span>
 
-            </div>
+            </div>
 
-            <div>
+            <div>
 
-              <h3>
+              <h3>
 
-                Noteman AI is preparing your notes...
+                Noteman AI is preparing your notes...
 
-              </h3>
+              </h3>
 
-              <p>
+              <p>
 
-                Fetching the lecture transcript and
+                Fetching the lecture transcript and
 
-                organizing the content.
+                organizing the content.
 
-              </p>
+              </p>
 
-            </div>
+            </div>
 
-          </section>
+          </section>
 
-        )}
+        )}
 
-        {/*
+        {/*
 
           ==================================
 
@@ -3100,135 +3094,135 @@ function App() {
 
         */}
 
-        {studyNotes && !loading && (
+        {studyNotes && !loading && (
 
-          <section className="notes-section">
+          <section className="notes-section">
 
-            <div className="notes-header">
+            <div className="notes-header">
 
-              <div>
+              <div>
 
-                <div className="notes-label">
+                <div className="notes-label">
 
-                  GENERATED NOTES
+                  GENERATED NOTES
 
-                </div>
+                </div>
 
-                <h3>
+                <h3>
 
-                  Your Study Notes
+                  Your Study Notes
 
-                </h3>
+                </h3>
 
-                <p>
+                <p>
 
-                  Your lecture has been organized
+                  Your lecture has been organized
 
-                  into structured study material.
+                  into structured study material.
 
-                </p>
+                </p>
 
-              </div>
+              </div>
 
-              <div className="notes-actions">
+              <div className="notes-actions">
 
-                <button
+                <button
 
-                  className="copy-button"
+                  className="copy-button"
 
-                  onClick={handleCopyNotes}
+                  onClick={handleCopyNotes}
 
-                >
+                >
 
-                  {copied
+                  {copied
 
-                    ? "✓ Copied"
+                    ? "✓ Copied"
 
-                    : "Copy Notes"}
+                    : "Copy Notes"}
 
-                </button>
+                </button>
 
-                {currentUser && (
+                {currentUser && (
 
-                  <button
+                  <button
 
-                    className={
+                    className={
 
-                      lectureSaved
+                      lectureSaved
 
-                        ? "save-lecture-button saved"
+                        ? "save-lecture-button saved"
 
-                        : "save-lecture-button"
+                        : "save-lecture-button"
 
-                    }
+                    }
 
-                    onClick={handleSaveLecture}
+                    onClick={handleSaveLecture}
 
-                    disabled={
+                    disabled={
 
-                      savingLecture ||
+                      savingLecture ||
 
-                      lectureSaved
+                      lectureSaved
 
-                    }
+                    }
 
-                  >
+                  >
 
-                    {savingLecture
+                    {savingLecture
 
-                      ? "Saving..."
+                      ? "Saving..."
 
-                      : lectureSaved
+                      : lectureSaved
 
-                      ? "✓ Saved"
+                        ? "✓ Saved"
 
-                      : "Save Lecture"}
+                        : "Save Lecture"}
 
-                  </button>
+                  </button>
 
-                )}
+                )}
 
-              </div>
+              </div>
 
-            </div>
+            </div>
 
-            <div className="notes-container">
+            <div className="notes-container">
 
-              <div className="notes-content">
+              <div className="notes-content">
 
-                {renderMarkdown(studyNotes)}
+                {renderMarkdown(studyNotes)}
 
-              </div>
+              </div>
 
-            </div>
+            </div>
 
-            <div className="notes-footer">
+            <div className="notes-footer">
 
-              <span>
+              <span>
 
-                Noteman AI organizes the supplied
+                Noteman AI organizes the supplied
 
-                lecture transcript into study notes.
+                lecture transcript into study notes.
 
-              </span>
+              </span>
 
-              <span>
+              <span>
 
-                {currentUser
+                {currentUser
 
-                  ? "Saved lectures remain available for 24 hours."
+                  ? "Saved lectures remain available for 24 hours."
 
-                  : "Login to temporarily save this lecture for 24 hours."}
+                  : "Login to temporarily save this lecture for 24 hours."}
 
-              </span>
+              </span>
 
-            </div>
+            </div>
 
-          </section>
+          </section>
 
-        )}
+        )}
 
-        {/*
+        {/*
 
           ==================================
 
@@ -3238,89 +3232,89 @@ function App() {
 
         */}
 
-        {!studyNotes && !loading && (
+        {!studyNotes && !loading && (
 
-          <section className="features-section">
+          <section className="features-section">
 
-            <div className="feature-card">
+            <div className="feature-card">
 
-              <div className="feature-icon">
+              <div className="feature-icon">
 
-                ▤
+                ▤
 
-              </div>
+              </div>
 
-              <h3>
+              <h3>
 
-                Detailed Notes
+                Detailed Notes
 
-              </h3>
+              </h3>
 
-              <p>
+              <p>
 
-                Get structured notes instead of a
+                Get structured notes instead of a
 
-                simple lecture summary.
+                simple lecture summary.
 
-              </p>
+              </p>
 
-            </div>
+            </div>
 
-            <div className="feature-card">
+            <div className="feature-card">
 
-              <div className="feature-icon">
+              <div className="feature-icon">
 
-                ◎
+                ◎
 
-              </div>
+              </div>
 
-              <h3>
+              <h3>
 
-                Multiple Languages
+                Multiple Languages
 
-              </h3>
+              </h3>
 
-              <p>
+              <p>
 
-                Generate notes in English, Hindi
+                Generate notes in English, Hindi
 
-                or the lecture's language.
+                or the lecture's language.
 
-              </p>
+              </p>
 
-            </div>
+            </div>
 
-            <div className="feature-card">
+            <div className="feature-card">
 
-              <div className="feature-icon">
+              <div className="feature-icon">
 
-                ✦
+                ✦
 
-              </div>
+              </div>
 
-              <h3>
+              <h3>
 
-                Study Smarter
+                Study Smarter
 
-              </h3>
+              </h3>
 
-              <p>
+              <p>
 
-                Turn long lectures into organized
+                Turn long lectures into organized
 
-                material that is easier to revise.
+                material that is easier to revise.
 
-              </p>
+              </p>
 
-            </div>
+            </div>
 
-          </section>
+          </section>
 
-        )}
+        )}
 
-      </main>
+      </main>
 
-      {/*
+      {/*
 
         ====================================
 
@@ -3330,25 +3324,25 @@ function App() {
 
       */}
 
-      <footer className="footer">
+      <footer className="footer">
 
-        <span>
+        <span>
 
-          Noteman AI
+          Noteman AI
 
-        </span>
+        </span>
 
-        <span>
+        <span>
 
-          AI-powered lecture note generation
+          AI-powered lecture note generation
 
-        </span>
+        </span>
 
-      </footer>
+      </footer>
 
-    </div>
+    </div>
 
-  );
+  );
 
 }
 
