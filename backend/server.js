@@ -7,11 +7,11 @@ const nodemailer = require("nodemailer");
 const { GoogleGenAI } = require("@google/genai");
 
 const app = express();
-const PORT = 8000;
+const PORT = process.env.PORT || 8000;
 
 app.use(
   cors({
-    origin: "http://localhost:5173",
+   origin: process.env.CLIENT_URL || "http://localhost:5173",
   })
 );
 
