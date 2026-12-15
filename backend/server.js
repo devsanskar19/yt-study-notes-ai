@@ -3,7 +3,7 @@ require("dotenv").config();
 const express = require("express");
 const cors = require("cors");
 const mongoose = require("mongoose");
-const nodemailer = require("nodemailer");
+const { Resend } = require("resend");
 const { GoogleGenAI } = require("@google/genai");
 
 const app = express();
@@ -11,7 +11,7 @@ const PORT = process.env.PORT || 8000;
 
 app.use(
   cors({
-   origin: process.env.CLIENT_URL || "http://localhost:5173",
+    origin: process.env.CLIENT_URL || "http://localhost:5173",
   })
 );
 
@@ -133,23 +133,7 @@ const signupOtps = new Map();
   ========================================
 */
 
-const emailTransporter = nodemailer.createTransport({
-  service: "gmail",
-
-  auth: {
-    user: process.env.EMAIL_USER,
-    pass: process.env.EMAIL_APP_PASSWORD,
-  },
-});
-
-emailTransporter.verify((error) => {
-  if (error) {
-    console.error("Email service configuration failed:");
-    console.error(error.message);
-  } else {
-    console.log("Email service is ready.");
-  }
-});
+const resend = new Resend(process.env.RESEND_API_KEY);
 
 /*
   ========================================
@@ -256,18 +240,19 @@ app.post("/api/auth/signup", async (req, res) => {
       expiresAt: expiresAt,
     });
 
-    await emailTransporter.sendMail({
-      from: `"Noteman AI" <${process.env.EMAIL_USER}>`,
-
+    const { data, error } = await resend.emails.send({
+      from: "Noteman AI <onboarding@resend.dev>",
       to: email,
-
       subject: "Your Noteman AI Verification OTP",
-
       text:
         `Your Noteman AI verification OTP is: ${otp}\n\n` +
         `This OTP is valid for 10 minutes.\n\n` +
         `If you did not request this OTP, you can ignore this email.`,
     });
+
+    if (error) {
+      throw new Error(error.message);
+    }
 
     console.log("");
     console.log("Signup OTP sent successfully.");
